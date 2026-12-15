@@ -1,0 +1,15 @@
+# Gradle and Android build output
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Never commit downloaded models, audio, transcripts or user documents
+/models/
+/recordings/
+*.wav
+*.pcm
+*.tflite
+*.onnx

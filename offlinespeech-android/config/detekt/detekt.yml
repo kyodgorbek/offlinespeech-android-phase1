@@ -1,0 +1,11 @@
+# Detekt configuration for OfflineSpeech.
+# Extends the Detekt defaults (buildUponDefaultConfig = true in app/build.gradle.kts).
+# Unverified: this file has not been checked against a real Detekt run.
+build:
+  maxIssues: 0
+
+style:
+  MagicNumber:
+    active: false
+  WildcardImport:
+    active: true

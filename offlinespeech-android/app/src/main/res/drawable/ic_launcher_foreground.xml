@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Simple document-with-sound-wave mark: a page and three signal bars. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,26h28l10,10v46H36z" />
+    <path
+        android:fillColor="#1B5E7A"
+        android:pathData="M44,50h4v12h-4z M52,44h4v24h-4z M60,50h4v12h-4z" />
+</vector>
