@@ -4,14 +4,27 @@ import com.yodgorbek.offlinespeech.presentation.mvi.Reducer
 import com.yodgorbek.offlinespeech.presentation.mvi.Reduction
 
 object DictationReducer : Reducer<DictationUiState, DictationIntent, DictationEffect> {
-    const val DICTATION_NOT_IMPLEMENTED = "Offline dictation is not implemented yet (Phase 2)."
 
     override fun reduce(
         state: DictationUiState,
         intent: DictationIntent,
     ): Reduction<DictationUiState, DictationEffect> =
         when (intent) {
-            DictationIntent.StartDictationClicked ->
-                Reduction(state, listOf(DictationEffect.ShowMessage(DICTATION_NOT_IMPLEMENTED)))
+            DictationIntent.RecordingStarted ->
+                Reduction(state.copy(isRecording = true, recordedSeconds = 0f, transcript = "", error = null))
+
+            is DictationIntent.RecordingStopped ->
+                Reduction(
+                    state.copy(isRecording = false, isTranscribing = true, recordedSeconds = intent.seconds),
+                )
+
+            is DictationIntent.TranscriptReady ->
+                Reduction(state.copy(isTranscribing = false, transcript = intent.text))
+
+            is DictationIntent.DictationFailed ->
+                Reduction(
+                    state.copy(isRecording = false, isTranscribing = false, error = intent.message),
+                    listOf(DictationEffect.ShowMessage(intent.message)),
+                )
         }
 }

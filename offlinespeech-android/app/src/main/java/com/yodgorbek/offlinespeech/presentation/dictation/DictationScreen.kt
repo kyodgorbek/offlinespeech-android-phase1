@@ -1,10 +1,17 @@
 package com.yodgorbek.offlinespeech.presentation.dictation
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -26,6 +33,12 @@ fun DictationScreen(
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val requestMicrophone = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) viewModel.startRecording() else viewModel.permissionDenied()
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
@@ -39,21 +52,46 @@ fun DictationScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp),
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text("Dictation", style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
+
             Text(
-                text = if (uiState.isPlaceholder) {
-                    "Offline Speech Dictation (Phase 0 placeholder)"
-                } else {
-                    "Offline Speech Dictation"
+                when {
+                    uiState.isRecording -> "Recording… ${"%.1f".format(uiState.recordedSeconds)} s"
+                    uiState.isTranscribing -> "Transcribing on this device…"
+                    uiState.transcript.isNotEmpty() -> "Transcript ready"
+                    else -> "Tap start, speak, then tap stop."
                 },
             )
-            Button(onClick = { viewModel.dispatch(DictationIntent.StartDictationClicked) }) {
-                Text("Start dictation")
+
+            if (uiState.isRecording) {
+                Button(
+                    onClick = { viewModel.stopRecording() },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Stop recording")
+                }
+            } else {
+                Button(
+                    onClick = { requestMicrophone.launch(Manifest.permission.RECORD_AUDIO) },
+                    enabled = !uiState.isBusy,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Start recording")
+                }
             }
-            Button(onClick = onNavigateBack) {
-                Text("Back to Reader")
+
+            uiState.error?.let { Text("Error: $it") }
+
+            if (uiState.transcript.isNotEmpty()) {
+                Text(uiState.transcript)
+            }
+
+            OutlinedButton(onClick = onNavigateBack) {
+                Text("Back to reader")
             }
         }
     }
