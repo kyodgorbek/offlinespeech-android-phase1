@@ -2,7 +2,6 @@ package com.yodgorbek.offlinespeech.di
 
 import com.yodgorbek.offlinespeech.data.audio.AndroidAudioRecorder
 import com.yodgorbek.offlinespeech.data.speech.AndroidSpeechEngine
-import com.yodgorbek.offlinespeech.data.transcription.UnavailableTranscriber
 import com.yodgorbek.offlinespeech.domain.audio.AudioRecorder
 import com.yodgorbek.offlinespeech.domain.speech.SpeechEngine
 import com.yodgorbek.offlinespeech.domain.transcription.Transcriber
@@ -17,5 +16,7 @@ import org.koin.dsl.module
 val appModule = module {
     single<SpeechEngine> { AndroidSpeechEngine(androidContext()) }
     viewModel { ReaderViewModel(get()) }
-    viewModel { DictationViewModel() }
+    factory<AudioRecorder> { AndroidAudioRecorder() }
+    single<Transcriber> { UnavailableTranscriber() }
+    viewModel { DictationViewModel(get(), get()) }
 }
